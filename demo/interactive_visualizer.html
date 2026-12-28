@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Greedy &amp; Dynamic Programming — Interactive Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-alt: #F3F1EC;
+    --ink: #171715;
+    --ink-2: #52504A;
+    --ink-3: #85827A;
+    --rule: #E4E1D9;
+    --rule-strong: #CCC8BD;
+
+    --teal: #0F766E;
+    --teal-soft: #ECFDF5;
+    --amber: #B45309;
+    --amber-soft: #FEF3C7;
+    --rust: #B91C1C;
+    --rust-soft: #FEF2F2;
+    --cobalt: #1D4ED8;
+    --cobalt-soft: #EFF6FF;
+
+    --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Top Editorial Bar ── */
+  .topbar {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .brand h1 {
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .brand span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: stretch;
+    height: 64px;
+    gap: 6px;
+  }
+  .nav-tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0 14px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav-tab:hover { color: var(--ink); }
+  .nav-tab.active {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom-color: var(--ink);
+  }
+  .nav-tab .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .nav-tab.active .num { color: var(--teal); }
+
+  /* ── Main Workbench Container ── */
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 32px 48px 32px;
+  }
+
+  /* ── Algorithm Header & Toolbar ── */
+  .algo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .algo-title-group .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .algo-title-group h2 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .algo-title-group p {
+    color: var(--ink-2);
+    font-size: 14px;
+    margin-top: 4px;
+    max-width: 600px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    height: 36px;
+    padding: 0 14px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+  }
+  .btn:hover { background: var(--surface-alt); border-color: var(--ink-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+  .btn.primary:hover { background: #2D2C29; border-color: #2D2C29; }
+  .btn.playing {
+    background: var(--teal);
+    color: #FFFFFF;
+    border-color: var(--teal);
+  }
+
+  select, input[type="text"], input[type="number"] {
+    height: 36px;
+    padding: 0 10px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    font-family: var(--sans);
+    font-size: 13px;
+  }
+  input[type="text"], input[type="number"] { font-family: var(--mono); }
+  select:focus, input:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
+
+  /* ── Split Workbench (No Nested Box Soup) ── */
+  .workbench {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .canvas-pane {
+    padding: 24px 28px;
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 460px;
+  }
+  .inspector-pane {
+    padding: 24px 26px;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .pane-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ── Narration Bar ── */
+  .narration {
+    padding: 12px 16px;
+    background: var(--surface-alt);
+    border-left: 3px solid var(--ink);
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .narration strong { font-weight: 600; }
+  .narration code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--surface);
+    padding: 1px 5px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+
+  /* ── Drafting Grid Background for Graph SVGs ── */
+  .drafting-canvas {
+    background-color: #FCFBF9;
+    background-image: radial-gradient(#D8D4C9 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 8px;
+  }
+  svg { width: 100%; height: auto; display: block; user-select: none; }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--ink-2);
+    flex-wrap: wrap;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 3px; display: inline-block; border-radius: 1px; }
+  .swatch-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* ── Metrics Strip (Clean Editorial Numerals) ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 0;
+    gap: 12px;
+  }
+  .stat .k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .stat .v {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .stat .v.teal { color: var(--teal); }
+  .stat .v.rust { color: var(--rust); }
+
+  /* ── Clean Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  tr.row-active td { background: var(--amber-soft); }
+  .tag-ok { color: var(--teal); font-weight: 600; }
+  .tag-no { color: var(--rust); font-weight: 600; }
+
+  /* ── DP Tape ── */
+  .dp-tape {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--rule-strong);
+    border-left: 1px solid var(--rule-strong);
+    background: var(--surface);
+  }
+  .dp-slot {
+    border-right: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 10px 6px;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+  .dp-slot.is-cur { background: var(--amber-soft); }
+  .dp-slot.is-src { background: var(--cobalt-soft); }
+  .dp-slot.is-path { background: var(--teal-soft); }
+  .dp-slot .idx {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+  .dp-slot .val {
+    font-family: var(--mono);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 3px 0;
+  }
+  .dp-slot.is-cur .val { color: var(--amber); }
+  .dp-slot.is-path .val { color: var(--teal); }
+  .dp-slot .sub {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-2);
+  }
+
+  /* ── Coin Chips ── */
+  .coin-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .coin-chip {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--teal);
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .coin-chip.greedy {
+    border-color: var(--rust);
+    background: var(--rust-soft);
+    color: var(--rust);
+  }
+  .coin-chip.match {
+    border-color: var(--ink-2);
+    background: var(--surface-alt);
+    color: var(--ink);
+  }
+
+  /* ── Recurrence Block ── */
+  .recurrence {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* ── Footer Shortcut Hint ── */
+  .footnote {
+    max-width: 1280px;
+    margin: 18px auto 0 auto;
+    padding: 0 32px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+
+  .hidden { display: none; }
+
+  @media (max-width: 960px) {
+    .workbench { grid-template-columns: 1fr; }
+    .canvas-pane { border-right: none; border-bottom: 1px solid var(--rule); }
+    .topbar-inner { flex-direction: column; height: auto; padding: 14px 20px; align-items: flex-start; }
+    .nav-tabs { height: 44px; overflow-x: auto; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>Algorithm Workbench</h1>
+      <span>Greedy &amp; DP &middot; C++17 Companion</span>
+    </div>
+    <nav class="nav-tabs" aria-label="Algorithms">
+      <button class="nav-tab active" onclick="switchTab('prim')"><span class="num">01</span> Prim's MST</button>
+      <button class="nav-tab" onclick="switchTab('kruskal')"><span class="num">02</span> Kruskal's MST</button>
+      <button class="nav-tab" onclick="switchTab('coin')"><span class="num">03</span> Coin Change</button>
+      <button class="nav-tab" onclick="switchTab('fib')"><span class="num">04</span> Fibonacci</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ==================== 01. PRIM'S ALGORITHM ==================== -->
+  <section id="panel-prim">
+    <div class="algo-head">
+      <div class="algo-title-group">
+        <div class="kicker">01 &middot; Greedy Paradigm &middot; O((V + E) log V)</div>
+        <h2>Prim's Algorithm</h2>
+        <p>Grows a single Minimum Spanning Tree from a starting vertex by repeatedly selecting the lightest edge crossing the cut. Click any vertex to change the start node.</p>
+      </div>
+      <div class="toolbar">
+        <select id="prim-graph" onchange="primStart=0; initPrim()">
+          <option value="0">Test Case 1 — 5 Vertices (A–E)</option>
+          <option value="1">Test Case 2 — 6-Node Campus Network</option>
+        </select>
+        <button class="btn" onclick="stepActive(-1)">Prev</button>
+        <button class="btn primary" onclick="stepActive(1)">Next Step &rarr;</button>
+        <button class="btn" id="prim-play" onclick="togglePlay('prim')">Play</button>
+        <button class="btn" onclick="initPrim()">Reset</button>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <div class="canvas-pane">
+        <div>
+          <div class="narration" id="prim-status"></div>
+          <div class="drafting-canvas">
+            <svg id="prim-svg" viewBox="0 0 540 315"></svg>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--teal);height:4px;"></span>Selected MST Edge</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--amber);height:3px;"></span>Frontier (Min-Heap Candidate)</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--ink);"></span>Visited Vertex (Click any node to re-root)</span>
+        </div>
+      </div>
+
+      <div class="inspector-pane">
+        <div class="stats-row">
+          <div class="stat"><div class="k">Visited</div><div class="v" id="prim-vis">1 / 5</div></div>
+          <div class="stat"><div class="k">MST Edges</div><div class="v" id="prim-edges">0</div></div>
+          <div class="stat"><div class="k">Total Weight</div><div class="v teal" id="prim-weight">0</div></div>
+        </div>
+
+        <div>
+          <div class="pane-label"><span>Selected MST Edges</span><span id="prim-step-counter">Step 0</span></div>
+          <table>
+            <thead><tr><th>#</th><th>Edge</th><th>Wt</th><th>Running Total</th></tr></thead>
+            <tbody id="prim-tbody"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="pane-label"><span>Active Crossing Frontier (Min-Heap)</span></div>
+          <div class="recurrence" id="prim-frontier">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 02. KRUSKAL'S ALGORITHM ==================== -->
+  <section id="panel-kruskal" class="hidden">
+    <div class="algo-head">
+      <div class="algo-title-group">
+        <div class="kicker">02 &middot; Greedy Paradigm &middot; O(E log E)</div>
+        <h2>Kruskal's Algorithm</h2>
+        <p>Sorts all edges globally by ascending weight and merges disjoint components using Union-Find, rejecting any edge whose endpoints already share a root.</p>
+      </div>
+      <div class="toolbar">
+        <select id="kruskal-graph" onchange="initKruskal()">
+          <option value="0">Test Case 1 — 5 Vertices (A–E)</option>
+          <option value="1">Test Case 2 — 6-Node Campus Network (Cycle Rejection)</option>
+        </select>
+        <button class="btn" onclick="stepActive(-1)">Prev</button>
+        <button class="btn primary" onclick="stepActive(1)">Next Step &rarr;</button>
+        <button class="btn" id="kruskal-play" onclick="togglePlay('kruskal')">Play</button>
+        <button class="btn" onclick="initKruskal()">Reset</button>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <div class="canvas-pane">
+        <div>
+          <div class="narration" id="kruskal-status"></div>
+          <div class="drafting-canvas">
+            <svg id="kruskal-svg" viewBox="0 0 540 315"></svg>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--teal);height:4px;"></span>Accepted (Merged)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--rust);height:3px;"></span>Rejected (Forms Cycle)</span>
+          <span class="legend-item"><span class="swatch-dot" style="border:2px solid var(--cobalt);background:#fff;"></span>Node Ring = Disjoint Set Component</span>
+        </div>
+      </div>
+
+      <div class="inspector-pane">
+        <div class="stats-row">
+          <div class="stat"><div class="k">Accepted</div><div class="v teal" id="kruskal-acc">0</div></div>
+          <div class="stat"><div class="k">Cycles Rejected</div><div class="v rust" id="kruskal-rej">0</div></div>
+          <div class="stat"><div class="k">Total Weight</div><div class="v" id="kruskal-weight">0</div></div>
+        </div>
+
+        <div>
+          <div class="pane-label"><span>Sorted Edge Evaluation</span><span id="kruskal-step-counter">Step 0</span></div>
+          <table>
+            <thead><tr><th>Edge</th><th>Wt</th><th>Decision</th><th>Total</th></tr></thead>
+            <tbody id="kruskal-tbody"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="pane-label"><span>Disjoint Sets (Union-Find Components)</span></div>
+          <div class="recurrence" id="kruskal-sets">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 03. COIN CHANGE ==================== -->
+  <section id="panel-coin" class="hidden">
+    <div class="algo-head">
+      <div class="algo-title-group">
+        <div class="kicker">03 &middot; Dynamic Programming &middot; O(A &middot; k)</div>
+        <h2>Making Money Change</h2>
+        <p>Fills a 1D tabulation array from sub-amount 0 to A using <code>dp[i] = min(dp[i - c] + 1)</code>, guaranteeing global optimality even where Greedy fails.</p>
+      </div>
+      <div class="toolbar">
+        <select id="coin-preset" onchange="applyCoinPreset()">
+          <option value="1,3,4|6">TC 1: {1, 3, 4}, A = 6 (Beats Greedy)</option>
+          <option value="1,4,5,10|13">TC 2: {1, 4, 5, 10}, A = 13 (Beats Greedy)</option>
+          <option value="2,5|3">TC 3: {2, 5}, A = 3 (Impossible)</option>
+        </select>
+        <input type="text" id="coin-list" value="1,3,4" aria-label="Coin denominations" style="width:105px;" />
+        <input type="number" id="coin-amt" value="6" min="1" max="18" aria-label="Target amount" style="width:64px;" />
+        <button class="btn" onclick="initCoin()">Apply</button>
+        <button class="btn" onclick="stepActive(-1)">Prev</button>
+        <button class="btn primary" onclick="stepActive(1)">Next Cell &rarr;</button>
+        <button class="btn" id="coin-play" onclick="togglePlay('coin')">Play</button>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <div class="canvas-pane">
+        <div>
+          <div class="narration" id="coin-status"></div>
+          <div class="pane-label">
+            <span>Bottom-Up DP Table</span>
+            <span>Highlighted blue = winning source subproblem</span>
+          </div>
+          <div class="dp-tape" id="coin-tape"></div>
+
+          <div style="margin-top:20px;">
+            <div class="pane-label"><span>Live Recurrence Evaluation</span></div>
+            <div class="recurrence" id="coin-eval">—</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--amber);"></span>Current Cell dp[i]</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--cobalt);"></span>Source dp[i &minus; c]</span>
+          <span class="legend-item"><span class="swatch-dot" style="background:var(--teal);"></span>Backtracking Path</span>
+        </div>
+      </div>
+
+      <div class="inspector-pane">
+        <div class="stats-row">
+          <div class="stat"><div class="k">Target Amount</div><div class="v" id="coin-stat-a">6</div></div>
+          <div class="stat"><div class="k">DP Min Coins</div><div class="v teal" id="coin-stat-dp">—</div></div>
+          <div class="stat"><div class="k">Basic Ops (A&times;k)</div><div class="v" id="coin-stat-ops">0</div></div>
+        </div>
+
+        <div>
+          <div class="pane-label"><span>Optimal DP Solution (Backtracking)</span></div>
+          <div id="coin-dp-res" style="font-size:13.5px; color:var(--ink-2);">Step to the end to reconstruct coins.</div>
+        </div>
+
+        <div style="border-top:1px solid var(--rule); padding-top:16px;">
+          <div class="pane-label"><span>Greedy Heuristic Comparison</span></div>
+          <div id="coin-greedy-res" style="font-size:13.5px; color:var(--ink-2);">Comparison appears when table completes.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 04. FIBONACCI ==================== -->
+  <section id="panel-fib" class="hidden">
+    <div class="algo-head">
+      <div class="algo-title-group">
+        <div class="kicker">04 &middot; Dynamic Programming &middot; O(n) vs. O(2&#8319;)</div>
+        <h2>Fibonacci Sequence</h2>
+        <p>Eliminates exponential overlapping subproblems by computing each term once. Hover any node in the recursion tree to highlight identical redundant calls.</p>
+      </div>
+      <div class="toolbar">
+        <select id="fib-n" onchange="initFib()">
+          <option value="5">n = 5</option>
+          <option value="6">n = 6</option>
+          <option value="7" selected>n = 7 (Hand Trace)</option>
+          <option value="10">n = 10</option>
+        </select>
+        <button class="btn" onclick="stepActive(-1)">Prev</button>
+        <button class="btn primary" onclick="stepActive(1)">Next Step &rarr;</button>
+        <button class="btn" id="fib-play" onclick="togglePlay('fib')">Play</button>
+        <button class="btn" onclick="initFib()">Reset</button>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <div class="canvas-pane">
+        <div>
+          <div class="narration" id="fib-status"></div>
+          <div class="pane-label"><span>Bottom-Up Tabulation Array F[0..n]</span><span>O(n) Time &middot; 1 Addition / Step</span></div>
+          <div class="dp-tape" id="fib-tape"></div>
+
+          <div style="margin-top:22px;">
+            <div class="pane-label"><span>Naive Recursion Tree for F(5) — Red = Duplicate Recomputations</span><span id="fib-hover-info">Hover a node to inspect</span></div>
+            <div class="drafting-canvas">
+              <svg id="fib-tree" viewBox="0 0 540 210"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-pane">
+        <div class="stats-row">
+          <div class="stat"><div class="k">Current F[i]</div><div class="v teal" id="fib-stat-val">1</div></div>
+          <div class="stat"><div class="k">DP Additions</div><div class="v" id="fib-stat-ops">0</div></div>
+          <div class="stat"><div class="k">Rec Calls (n)</div><div class="v rust" id="fib-stat-rec">41</div></div>
+        </div>
+
+        <div>
+          <div class="pane-label"><span>Measured C++17 Benchmark (bin\fibonacci.exe)</span></div>
+          <table>
+            <thead><tr><th>n</th><th>F(n)</th><th>DP Ops</th><th>Rec Calls</th><th>Rec Time</th></tr></thead>
+            <tbody>
+              <tr><td>7</td><td>13</td><td class="tag-ok">6</td><td>41</td><td>0.000 ms</td></tr>
+              <tr><td>15</td><td>610</td><td class="tag-ok">14</td><td>1,973</td><td>0.003 ms</td></tr>
+              <tr><td>25</td><td>75,025</td><td class="tag-ok">24</td><td>242,785</td><td>0.296 ms</td></tr>
+              <tr><td>35</td><td>9,227,465</td><td class="tag-ok">34</td><td class="tag-no">29,860,703</td><td>36.56 ms</td></tr>
+              <tr><td>40</td><td>102,334,155</td><td class="tag-ok">39</td><td class="tag-no">331,160,281</td><td class="tag-no">385.99 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="recurrence">
+          <strong>Space Optimization:</strong> Keeping only <code>prev2</code> and <code>prev1</code> reduces space from <code>O(n)</code> to <code>O(1)</code> — computing <code>F(60) = 1,548,008,755,920</code> in <code>0.10 &mu;s</code>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footnote">
+  <span>Keyboard: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step &middot; <kbd>Space</kbd> play/pause &middot; <kbd>R</kbd> reset</span>
+  <span>Algorithm Analysis Group Project &middot; C++17 Verification Companion</span>
+</footer>
+
+<script>
+const GRAPHS = [
+  {
+    nodes: [
+      { id: 0, label: 'A', x: 85, y: 158 },
+      { id: 1, label: 'B', x: 245, y: 66 },
+      { id: 2, label: 'C', x: 445, y: 66 },
+      { id: 3, label: 'D', x: 245, y: 252 },
+      { id: 4, label: 'E', x: 445, y: 252 }
+    ],
+    edges: [
+      { u: 0, v: 1, w: 2 }, { u: 0, v: 3, w: 6 },
+      { u: 1, v: 2, w: 3 }, { u: 1, v: 3, w: 8 }, { u: 1, v: 4, w: 5 },
+      { u: 2, v: 4, w: 7 }, { u: 3, v: 4, w: 9 }
+    ]
+  },
+  {
+    nodes: [
+      { id: 0, label: 'N0', x: 74, y: 158 },
+      { id: 1, label: 'N1', x: 205, y: 64 },
+      { id: 2, label: 'N2', x: 235, y: 240 },
+      { id: 3, label: 'N3', x: 382, y: 74 },
+      { id: 4, label: 'N4', x: 462, y: 185 },
+      { id: 5, label: 'N5', x: 362, y: 266 }
+    ],
+    edges: [
+      { u: 0, v: 1, w: 4 }, { u: 0, v: 2, w: 4 }, { u: 1, v: 2, w: 2 },
+      { u: 2, v: 3, w: 3 }, { u: 2, v: 5, w: 2 }, { u: 2, v: 4, w: 4 },
+      { u: 3, v: 4, w: 3 }, { u: 4, v: 5, w: 3 }, { u: 1, v: 3, w: 6 }
+    ]
+  }
+];
+
+const COMP_STROKES = ['#0F766E', '#1D4ED8', '#B45309', '#7C3AED', '#BE123C', '#0369A1'];
+let activeTab = 'prim';
+let timers = {};
+
+function stopAllTimers() {
+  Object.keys(timers).forEach(k => {
+    if (timers[k]) {
+      clearInterval(timers[k]);
+      timers[k] = null;
+      const b = document.getElementById(k + '-play');
+      if (b) { b.textContent = 'Play'; b.classList.remove('playing'); }
+    }
+  });
+}
+
+function switchTab(name) {
+  stopAllTimers();
+  activeTab = name;
+  ['prim', 'kruskal', 'coin', 'fib'].forEach((t, i) => {
+    document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+    document.querySelectorAll('.nav-tab')[i].classList.toggle('active', t === name);
+  });
+}
+
+function stepActive(delta) {
+  if (activeTab === 'prim') return primStep(delta);
+  if (activeTab === 'kruskal') return kruskalStep(delta);
+  if (activeTab === 'coin') return coinStep(delta);
+  return fibStep(delta);
+}
+
+function togglePlay(kind) {
+  const btn = document.getElementById(kind + '-play');
+  if (timers[kind]) {
+    clearInterval(timers[kind]);
+    timers[kind] = null;
+    btn.textContent = 'Play';
+    btn.classList.remove('playing');
+    return;
+  }
+  btn.textContent = 'Pause';
+  btn.classList.add('playing');
+  timers[kind] = setInterval(() => {
+    const hasMore = kind === 'prim' ? primStep(1) :
+                    kind === 'kruskal' ? kruskalStep(1) :
+                    kind === 'coin' ? coinStep(1) : fibStep(1);
+    if (!hasMore) {
+      clearInterval(timers[kind]);
+      timers[kind] = null;
+      btn.textContent = 'Play';
+      btn.classList.remove('playing');
+    }
+  }, 1050);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepActive(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stepActive(-1); }
+  else if (e.key === ' ') { e.preventDefault(); togglePlay(activeTab); }
+  else if (e.key === 'r' || e.key === 'R') {
+    stopAllTimers();
+    if (activeTab === 'prim') initPrim();
+    else if (activeTab === 'kruskal') initKruskal();
+    else if (activeTab === 'coin') initCoin();
+    else initFib();
+  }
+});
+
+// ==================== 01. PRIM'S ====================
+let primSteps = [], primIdx = 0, primStart = 0;
+
+function setPrimStart(nodeId) {
+  stopAllTimers();
+  primStart = nodeId;
+  initPrim();
+}
+
+function initPrim() {
+  const g = GRAPHS[Number(document.getElementById('prim-graph').value)];
+  if (primStart >= g.nodes.length) primStart = 0;
+  const V = g.nodes.length;
+  const visited = new Set([primStart]);
+  const selected = [];
+
+  const getFrontier = (vis) => g.edges
+    .filter(e => vis.has(e.u) !== vis.has(e.v))
+    .sort((a, b) => a.w - b.w);
+
+  primSteps = [{
+    visited: new Set(visited),
+    selected: [],
+    frontier: getFrontier(visited),
+    msg: `Initialize at vertex <code>${g.nodes[primStart].label}</code>. All incident edges enter the min-heap frontier.`
+  }];
+
+  while (selected.length < V - 1) {
+    const front = getFrontier(visited);
+    if (!front.length) break;
+    const best = front[0];
+    const nextV = visited.has(best.u) ? best.v : best.u;
+    visited.add(nextV);
+    selected.push(best);
+    primSteps.push({
+      visited: new Set(visited),
+      selected: [...selected],
+      frontier: getFrontier(visited),
+      msg: `Step ${selected.length}: Pop minimum crossing edge <code>${g.nodes[best.u].label}–${g.nodes[best.v].label}</code> (weight <strong>${best.w}</strong>) and add <code>${g.nodes[nextV].label}</code> to the tree.`
+    });
+  }
+  primIdx = 0;
+  renderPrim();
+}
+
+function primStep(delta) {
+  const next = primIdx + delta;
+  if (next < 0 || next >= primSteps.length) return false;
+  primIdx = next;
+  renderPrim();
+  return primIdx < primSteps.length - 1;
+}
+
+function renderPrim() {
+  const g = GRAPHS[Number(document.getElementById('prim-graph').value)];
+  const st = primSteps[primIdx];
+  document.getElementById('prim-status').innerHTML = st.msg;
+  document.getElementById('prim-step-counter').textContent = `Step ${primIdx} / ${primSteps.length - 1}`;
+
+  let svg = '';
+  for (const e of g.edges) {
+    const a = g.nodes[e.u], b = g.nodes[e.v];
+    const isSel = st.selected.includes(e);
+    const isFront = !isSel && (st.visited.has(e.u) !== st.visited.has(e.v));
+    const stroke = isSel ? '#0F766E' : isFront ? '#B45309' : '#D4D0C5';
+    const width = isSel ? 3.8 : isFront ? 2.2 : 1.5;
+    const dash = isFront ? '5,4' : 'none';
+    svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="${dash}" />`;
+
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const bg = isSel ? '#ECFDF5' : isFront ? '#FEF3C7' : '#FFFFFF';
+    const fg = isSel ? '#0F766E' : isFront ? '#B45309' : '#78756E';
+    svg += `<rect x="${mx - 12}" y="${my - 10}" width="24" height="20" rx="3" fill="${bg}" stroke="${stroke}" stroke-width="1" />`;
+    svg += `<text x="${mx}" y="${my + 4}" fill="${fg}" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" text-anchor="middle">${e.w}</text>`;
+  }
+
+  for (const n of g.nodes) {
+    const inMst = st.visited.has(n.id);
+    const isRoot = n.id === primStart;
+    svg += `<g style="cursor:pointer" onclick="setPrimStart(${n.id})">`;
+    if (isRoot) {
+      svg += `<circle cx="${n.x}" cy="${n.y}" r="24" fill="none" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="3,2" />`;
+    }
+    svg += `<circle cx="${n.x}" cy="${n.y}" r="19" fill="${inMst ? '#171715' : '#FFFFFF'}" stroke="${inMst ? '#171715' : '#85827A'}" stroke-width="2" />`;
+    svg += `<text x="${n.x}" y="${n.y + 4.5}" fill="${inMst ? '#FFFFFF' : '#171715'}" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" text-anchor="middle">${n.label}</text>`;
+    svg += `</g>`;
+  }
+  document.getElementById('prim-svg').innerHTML = svg;
+
+  let total = 0, rows = '';
+  st.selected.forEach((e, i) => {
+    total += e.w;
+    const cls = i === st.selected.length - 1 ? 'row-active' : '';
+    rows += `<tr class="${cls}"><td>${i + 1}</td><td>${g.nodes[e.u].label} &ndash; ${g.nodes[e.v].label}</td><td>${e.w}</td><td>${total}</td></tr>`;
+  });
+  document.getElementById('prim-tbody').innerHTML = rows || '<tr><td colspan="4" style="color:var(--ink-3);">Press Next Step to grow the MST.</td></tr>';
+  document.getElementById('prim-vis').textContent = `${st.visited.size} / ${g.nodes.length}`;
+  document.getElementById('prim-edges').textContent = st.selected.length;
+  document.getElementById('prim-weight').textContent = total;
+  document.getElementById('prim-frontier').textContent = st.frontier.length
+    ? st.frontier.map(e => `(${g.nodes[e.u].label}–${g.nodes[e.v].label}, w=${e.w})`).join('  ·  ')
+    : 'MST Complete — frontier empty.';
+}
+
+// ==================== 02. KRUSKAL'S ====================
+let kruskalSteps = [], kruskalIdx = 0;
+
+function initKruskal() {
+  const g = GRAPHS[Number(document.getElementById('kruskal-graph').value)];
+  const sorted = [...g.edges].sort((a, b) => a.w - b.w || a.u - b.u || a.v - b.v);
+  const parent = g.nodes.map(n => n.id);
+  const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
+
+  const formatSets = () => {
+    const groups = {};
+    g.nodes.forEach(n => {
+      const r = find(n.id);
+      if (!groups[r]) groups[r] = [];
+      groups[r].push(n.label);
+    });
+    return Object.values(groups).map(arr => `{${arr.join(', ')}}`).join('  ');
+  };
+
+  const evals = [];
+  let total = 0, acc = 0, rej = 0;
+
+  kruskalSteps = [{
+    evals: [], comps: g.nodes.map(n => n.id), setsText: formatSets(), total: 0, acc: 0, rej: 0,
+    msg: `All ${sorted.length} edges sorted by ascending weight. Every vertex begins in its own disjoint set.`
+  }];
+
+  for (const e of sorted) {
+    if (acc === g.nodes.length - 1) break;
+    const ru = find(e.u), rv = find(e.v);
+    let ok = false;
+    if (ru !== rv) {
+      parent[rv] = ru;
+      ok = true;
+      total += e.w;
+      acc++;
+    } else {
+      rej++;
+    }
+    evals.push({ e, ok, total });
+    kruskalSteps.push({
+      evals: [...evals],
+      comps: g.nodes.map(n => find(n.id)),
+      setsText: formatSets(),
+      total, acc, rej,
+      msg: ok
+        ? `Inspect <code>${g.nodes[e.u].label}–${g.nodes[e.v].label}</code> (w=${e.w}): different roots &rarr; <strong class="tag-ok">ACCEPTED</strong> &amp; merged.`
+        : `Inspect <code>${g.nodes[e.u].label}–${g.nodes[e.v].label}</code> (w=${e.w}): same root &rarr; <strong class="tag-no">REJECTED</strong> (would form a cycle).`
+    });
+  }
+  kruskalIdx = 0;
+  renderKruskal();
+}
+
+function kruskalStep(delta) {
+  const next = kruskalIdx + delta;
+  if (next < 0 || next >= kruskalSteps.length) return false;
+  kruskalIdx = next;
+  renderKruskal();
+  return kruskalIdx < kruskalSteps.length - 1;
+}
+
+function renderKruskal() {
+  const g = GRAPHS[Number(document.getElementById('kruskal-graph').value)];
+  const st = kruskalSteps[kruskalIdx];
+  document.getElementById('kruskal-status').innerHTML = st.msg;
+  document.getElementById('kruskal-step-counter').textContent = `Step ${kruskalIdx} / ${kruskalSteps.length - 1}`;
+
+  let svg = '';
+  for (const e of g.edges) {
+    const a = g.nodes[e.u], b = g.nodes[e.v];
+    const ev = st.evals.find(x => x.e === e);
+    const stroke = ev ? (ev.ok ? '#0F766E' : '#B91C1C') : '#D4D0C5';
+    const width = ev ? (ev.ok ? 3.8 : 2.2) : 1.5;
+    const dash = ev && !ev.ok ? '5,4' : 'none';
+    svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="${dash}" />`;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const bg = ev ? (ev.ok ? '#ECFDF5' : '#FEF2F2') : '#FFFFFF';
+    const fg = ev ? (ev.ok ? '#0F766E' : '#B91C1C') : '#78756E';
+    svg += `<rect x="${mx - 12}" y="${my - 10}" width="24" height="20" rx="3" fill="${bg}" stroke="${stroke}" stroke-width="1" />`;
+    svg += `<text x="${mx}" y="${my + 4}" fill="${fg}" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" text-anchor="middle">${e.w}</text>`;
+  }
+  for (const n of g.nodes) {
+    const col = COMP_STROKES[st.comps[n.id] % COMP_STROKES.length];
+    svg += `<circle cx="${n.x}" cy="${n.y}" r="19" fill="#FFFFFF" stroke="${col}" stroke-width="3" />`;
+    svg += `<text x="${n.x}" y="${n.y + 4.5}" fill="#171715" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" text-anchor="middle">${n.label}</text>`;
+  }
+  document.getElementById('kruskal-svg').innerHTML = svg;
+
+  let rows = '';
+  st.evals.forEach((ev, i) => {
+    const cls = i === st.evals.length - 1 ? 'row-active' : '';
+    const dec = ev.ok ? '<span class="tag-ok">ACCEPTED</span>' : '<span class="tag-no">REJECTED (Cycle)</span>';
+    rows += `<tr class="${cls}"><td>${g.nodes[ev.e.u].label} &ndash; ${g.nodes[ev.e.v].label}</td><td>${ev.e.w}</td><td>${dec}</td><td>${ev.total}</td></tr>`;
+  });
+  document.getElementById('kruskal-tbody').innerHTML = rows || '<tr><td colspan="4" style="color:var(--ink-3);">Press Next Step to evaluate sorted edges.</td></tr>';
+  document.getElementById('kruskal-acc').textContent = st.acc;
+  document.getElementById('kruskal-rej').textContent = st.rej;
+  document.getElementById('kruskal-weight').textContent = st.total;
+  document.getElementById('kruskal-sets').textContent = st.setsText;
+}
+
+// ==================== 03. COIN CHANGE ====================
+let coinSteps = [], coinIdx = 0;
+
+function applyCoinPreset() {
+  const [c, a] = document.getElementById('coin-preset').value.split('|');
+  document.getElementById('coin-list').value = c;
+  document.getElementById('coin-amt').value = a;
+  initCoin();
+}
+
+function getCoinParams() {
+  const coins = document.getElementById('coin-list').value
+    .split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
+  const amt = Math.min(18, Math.max(1, parseInt(document.getElementById('coin-amt').value, 10) || 6));
+  return { coins: coins.length ? coins : [1, 3, 4], amt };
+}
+
+function initCoin() {
+  const { coins, amt } = getCoinParams();
+  const INF = 9999;
+  const dp = Array(amt + 1).fill(INF);
+  const parent = Array(amt + 1).fill(-1);
+  dp[0] = 0;
+
+  coinSteps = [{
+    i: 0, dp: [...dp], parent: [...parent], src: -1, ops: 0,
+    evalText: 'Base case: dp[0] = 0 (zero coins required to form amount 0).',
+    msg: `Initialized <code>dp[0] = 0</code> and <code>dp[1..${amt}] = &infin;</code> for denominations <code>{${coins.join(', ')}}</code>.`
+  }];
+
+  let ops = 0;
+  for (let i = 1; i <= amt; i++) {
+    let bestSrc = -1;
+    const checks = [];
+    for (const c of coins) {
+      ops++;
+      if (c <= i) {
+        const cand = dp[i - c] >= INF ? '∞' : (dp[i - c] + 1);
+        checks.push(`c=${c}: dp[${i - c}]+1=${cand}`);
+        if (dp[i - c] + 1 < dp[i]) {
+          dp[i] = dp[i - c] + 1;
+          parent[i] = c;
+          bestSrc = i - c;
+        }
+      }
+    }
+    const evalText = checks.length
+      ? `dp[${i}] = min( ${checks.join(',  ')} ) = ${dp[i] >= INF ? '∞' : dp[i]}`
+      : `dp[${i}] = ∞ (no coin <= ${i})`;
+    const msg = dp[i] >= INF
+      ? `Amount <code>${i}</code>: unreachable from any valid subproblem &rarr; <code>dp[${i}] = &infin;</code>.`
+      : `Amount <code>${i}</code>: optimal transition adds coin <strong>${parent[i]}</strong> to <code>dp[${bestSrc}] = ${dp[bestSrc]}</code> &rarr; <code>dp[${i}] = ${dp[i]}</code>.`;
+    coinSteps.push({ i, dp: [...dp], parent: [...parent], src: bestSrc, ops, evalText, msg });
+  }
+  coinIdx = 0;
+  renderCoin();
+}
+
+function coinStep(delta) {
+  const next = coinIdx + delta;
+  if (next < 0 || next >= coinSteps.length) return false;
+  coinIdx = next;
+  renderCoin();
+  return coinIdx < coinSteps.length - 1;
+}
+
+function renderCoin() {
+  const { coins, amt } = getCoinParams();
+  const st = coinSteps[coinIdx];
+  const isDone = coinIdx === coinSteps.length - 1;
+
+  // Backtrack indices when done
+  const pathSet = new Set();
+  const dpCoins = [];
+  if (isDone && st.dp[amt] < 9999) {
+    let cur = amt;
+    while (cur > 0) {
+      pathSet.add(cur);
+      dpCoins.push(st.parent[cur]);
+      cur -= st.parent[cur];
+    }
+    pathSet.add(0);
+    dpCoins.sort((a, b) => b - a);
+  }
+
+  document.getElementById('coin-status').innerHTML = st.msg;
+  document.getElementById('coin-eval').textContent = st.evalText;
+  document.getElementById('coin-stat-a').textContent = amt;
+  document.getElementById('coin-stat-ops').textContent = st.ops;
+  document.getElementById('coin-stat-dp').textContent = isDone
+    ? (st.dp[amt] >= 9999 ? '∞' : st.dp[amt])
+    : '…';
+
+  document.getElementById('coin-tape').innerHTML = st.dp.map((v, idx) => {
+    const cls = isDone && pathSet.has(idx) ? 'is-path'
+              : idx === st.i ? 'is-cur'
+              : idx === st.src ? 'is-src' : '';
+    const vStr = v >= 9999 ? '∞' : v;
+    const sub = st.parent[idx] > 0 ? `+${st.parent[idx]}` : (idx === 0 ? 'base' : '—');
+    return `<div class="dp-slot ${cls}"><div class="idx">dp[${idx}]</div><div class="val">${vStr}</div><div class="sub">${sub}</div></div>`;
+  }).join('');
+
+  if (isDone) {
+    if (st.dp[amt] >= 9999) {
+      document.getElementById('coin-dp-res').innerHTML = `<strong class="tag-no">IMPOSSIBLE</strong> — exact amount ${amt} cannot be formed.`;
+    } else {
+      document.getElementById('coin-dp-res').innerHTML =
+        `<strong class="tag-ok">${dpCoins.length} coins (Optimal)</strong><div class="coin-row">${dpCoins.map(c => `<span class="coin-chip">${c}</span>`).join('')}</div>`;
+    }
+
+    const desc = [...coins].sort((a, b) => b - a);
+    let rem = amt, gUsed = [];
+    for (const c of desc) { while (rem >= c) { gUsed.push(c); rem -= c; } }
+    if (rem !== 0) {
+      document.getElementById('coin-greedy-res').innerHTML = `<strong class="tag-no">FAILED</strong> — Greedy left remainder ${rem}.`;
+    } else {
+      const worse = st.dp[amt] < 9999 && gUsed.length > st.dp[amt];
+      document.getElementById('coin-greedy-res').innerHTML =
+        `<strong class="${worse ? 'tag-no' : ''}">${gUsed.length} coins ${worse ? '(Suboptimal!)' : '(Matches DP)'}</strong><div class="coin-row">${gUsed.map(c => `<span class="coin-chip ${worse ? 'greedy' : 'match'}">${c}</span>`).join('')}</div>`;
+    }
+  } else {
+    document.getElementById('coin-dp-res').textContent = 'Step to the final cell to reconstruct optimal coins.';
+    document.getElementById('coin-greedy-res').textContent = 'Comparison appears when DP table completes.';
+  }
+}
+
+// ==================== 04. FIBONACCI ====================
+let fibSteps = [], fibIdx = 0;
+function countRecCalls(n) {
+  if (n <= 1) return 1;
+  let a = 1, b = 1;
+  for (let i = 2; i <= n; i++) { const c = a + b + 1; a = b; b = c; }
+  return b;
+}
+
+function initFib() {
+  const n = Number(document.getElementById('fib-n').value);
+  const f = Array(n + 1).fill(null);
+  f[0] = 0; f[1] = 1;
+  fibSteps = [{
+    i: 1, f: [...f], ops: 0,
+    msg: `Base cases initialized: <code>F[0] = 0</code> and <code>F[1] = 1</code>.`
+  }];
+  for (let i = 2; i <= n; i++) {
+    f[i] = f[i - 1] + f[i - 2];
+    fibSteps.push({
+      i, f: [...f], ops: i - 1,
+      msg: `Step ${i - 1}: <code>F[${i}] = F[${i - 1}] (${f[i - 1]}) + F[${i - 2}] (${f[i - 2]}) = ${f[i]}</code> — exactly 1 addition.`
+    });
+  }
+  fibIdx = 0;
+  document.getElementById('fib-stat-rec').textContent = countRecCalls(n).toLocaleString();
+  renderFib();
+  renderFibTree(null);
+}
+
+function fibStep(delta) {
+  const next = fibIdx + delta;
+  if (next < 0 || next >= fibSteps.length) return false;
+  fibIdx = next;
+  renderFib();
+  return fibIdx < fibSteps.length - 1;
+}
+
+function renderFib() {
+  const st = fibSteps[fibIdx];
+  document.getElementById('fib-status').innerHTML = st.msg;
+  document.getElementById('fib-stat-val').textContent = st.f[st.i];
+  document.getElementById('fib-stat-ops').textContent = st.ops;
+
+  document.getElementById('fib-tape').innerHTML = st.f.map((v, idx) => {
+    const cls = idx === st.i ? 'is-cur'
+              : (st.i >= 2 && (idx === st.i - 1 || idx === st.i - 2)) ? 'is-src' : '';
+    return `<div class="dp-slot ${cls}"><div class="idx">F[${idx}]</div><div class="val">${v === null ? '·' : v}</div><div class="sub">${idx <= 1 ? 'base' : (v !== null ? '+1 op' : '—')}</div></div>`;
+  }).join('');
+}
+
+const FIB_TREE_NODES = [
+  { id: 0, k: 5, x: 270, y: 24, dup: false },
+  { id: 1, k: 4, x: 155, y: 72, dup: false, p: 0 },
+  { id: 2, k: 3, x: 395, y: 72, dup: true,  p: 0 },
+  { id: 3, k: 3, x: 92,  y: 122, dup: false, p: 1 },
+  { id: 4, k: 2, x: 222, y: 122, dup: true,  p: 1 },
+  { id: 5, k: 2, x: 342, y: 122, dup: true,  p: 2 },
+  { id: 6, k: 1, x: 448, y: 122, dup: true,  p: 2 },
+  { id: 7, k: 2, x: 52,  y: 174, dup: false, p: 3 },
+  { id: 8, k: 1, x: 130, y: 174, dup: false, p: 3 },
+  { id: 9, k: 1, x: 192, y: 174, dup: true,  p: 4 },
+  { id: 10, k: 0, x: 252, y: 174, dup: true,  p: 4 },
+  { id: 11, k: 1, x: 312, y: 174, dup: true,  p: 5 },
+  { id: 12, k: 0, x: 372, y: 174, dup: true,  p: 5 }
+];
+
+function renderFibTree(highlightK) {
+  let svg = '';
+  for (const n of FIB_TREE_NODES) {
+    if (n.p !== undefined) {
+      const p = FIB_TREE_NODES[n.p];
+      svg += `<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${n.dup ? '#DC2626' : '#C8C4B8'}" stroke-width="1.4" stroke-dasharray="${n.dup ? '3,3' : 'none'}" />`;
+    }
+  }
+  for (const n of FIB_TREE_NODES) {
+    const hi = highlightK !== null && n.k === highlightK;
+    const fill = hi ? '#FEF3C7' : n.dup ? '#FEF2F2' : '#FFFFFF';
+    const stroke = hi ? '#B45309' : n.dup ? '#B91C1C' : '#171715';
+    const sw = hi ? 2.6 : 1.6;
+    svg += `<g style="cursor:pointer" onmouseenter="hoverFibNode(${n.k})" onmouseleave="hoverFibNode(null)">`;
+    svg += `<circle cx="${n.x}" cy="${n.y}" r="16.5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+    svg += `<text x="${n.x}" y="${n.y + 4}" fill="${hi ? '#B45309' : n.dup ? '#B91C1C' : '#171715'}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" text-anchor="middle">F(${n.k})</text>`;
+    svg += `</g>`;
+  }
+  document.getElementById('fib-tree').innerHTML = svg;
+}
+
+function hoverFibNode(k) {
+  renderFibTree(k);
+  const el = document.getElementById('fib-hover-info');
+  if (k === null) {
+    el.textContent = 'Hover a node to inspect';
+  } else {
+    const count = FIB_TREE_NODES.filter(n => n.k === k).length;
+    el.textContent = `F(${k}) is computed ${count} time${count > 1 ? 's' : ''} in F(5)`;
+  }
+}
+
+initPrim();
+initKruskal();
+initCoin();
+initFib();
+</script>
+</body>
+</html>
